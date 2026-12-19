@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+  <base href="/dentsafe-pro/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="DentSafe Pro — Dental Clinical Decision Support System (Little &amp; Falace 10th Ed, SDCEP, AAPD, AHA 2021)">
+  <meta name="theme-color" content="#0A2540">
+
+  <!-- iOS Safari PWA / Add to Home Screen Support -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DentSafe Pro">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/Icon-512.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <title>DentSafe Pro — Dental CDSS</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0A2540;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(155deg, #0A2540 0%, #0B4F6C 60%, #0B6E7D 100%);
+      color: #ffffff;
+      z-index: 9999;
+      transition: opacity 0.35s ease;
+    }
+    #splash img {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      border: 2px solid #C89D3C;
+      margin-bottom: 18px;
+    }
+    #splash h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    #splash p {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: #E8CA7A;
+    }
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(255,255,255,0.22);
+      border-top-color: #C89D3C;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Subtle iOS Safari Add-to-Home-Screen Tip Banner (auto-hidden when already standalone) */
+    #ios-a2hs-tip {
+      display: none;
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 12px;
+      right: 12px;
+      max-width: 440px;
+      margin: 0 auto;
+      background: rgba(10, 37, 64, 0.96);
+      color: #fff;
+      border: 1.5px solid #C89D3C;
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+      z-index: 9998;
+      direction: rtl;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    #ios-a2hs-tip .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #ios-a2hs-tip button {
+      background: #C89D3C;
+      color: #0A2540;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <img src="icons/Icon-192.png" alt="DentSafe Pro">
+    <h1>DentSafe Pro</h1>
+    <p>Little &amp; Falace Dental CDSS</p>
+    <div class="spinner"></div>
+  </div>
+
+  <div id="ios-a2hs-tip" role="dialog" aria-label="Add to Home Screen">
+    <div class="row">
+      <div>
+        <strong style="color:#F6EBD1;">بۆ دابەزاندن لەسەر ئایفۆن (Add to Home Screen):</strong><br>
+        لە سەفاری کلیک لە دوگمەی <strong>Share (⬆️)</strong> بکە، پاشان <strong>Add to Home Screen</strong> هەڵبژێرە.
+      </div>
+      <button type="button" onclick="dismissA2hs()">باشە</button>
+    </div>
+  </div>
+
+  <script>
+    function dismissA2hs() {
+      var el = document.getElementById('ios-a2hs-tip');
+      if (el) el.style.display = 'none';
+      try { localStorage.setItem('dentsafe_a2hs_dismissed', '1'); } catch (_) {}
+    }
+
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('splash');
+      if (splash) {
+        splash.style.opacity = '0';
+        setTimeout(function () { splash.remove(); }, 380);
+      }
+      var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isStandalone = window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+      var dismissed = false;
+      try { dismissed = localStorage.getItem('dentsafe_a2hs_dismissed') === '1'; } catch (_) {}
+      if (isIos && !isStandalone && !dismissed) {
+        var tip = document.getElementById('ios-a2hs-tip');
+        if (tip) tip.style.display = 'block';
+      }
+    });
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
